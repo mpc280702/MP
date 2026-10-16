@@ -1912,7 +1912,7 @@ let mediaAssetsData = [
   { id: 2, name: 'net-que-isometric.jpg', category: 'mockup', src: '../assets/images/net-que-isometric-mockup.jpg', dim: '1600x1200', size: '121 KB' },
   { id: 3, name: 'lamee-isometric.jpg', category: 'mockup', src: '../assets/images/lamee-isometric-mockup.jpg', dim: '1600x1200', size: '110 KB' },
   { id: 4, name: 'net-que-stationery.jpg', category: 'flatlay', src: '../assets/images/net-que-stationery-flatlay.jpg', dim: '1600x1200', size: '105 KB' },
-  { id: 5, name: 'cao-ngoc-minh.jpg', category: 'portrait', src: '../assets/images/cao-ngoc-minh-portrait.jpg', dim: '800x800', size: '104 KB' },
+  { id: 5, name: 'cao-ngoc-minh.jpg', category: 'portrait', src: '../assets/images/cao-ngoc-minh-portrait.jpg', dim: '723x1024', size: '108 KB' },
   { id: 6, name: 'vortex-kinetic.jpg', category: 'mockup', src: '../assets/images/vortex-kinetic.jpg', dim: '1200x800', size: '38 KB' }
 ];
 

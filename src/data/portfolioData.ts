@@ -70,7 +70,7 @@ export const DESIGNER_INFO: DesignerInfo = {
   phoneDisplay: '0327.430.794',
   zalo: 'https://zalo.me/0327430794',
   facebook: 'https://www.facebook.com/ngoc.minh.510465',
-  cv: 'https://drive.google.com/file/d/1PYnFqpZGrsDulrnaYoRtTAQZjraynhed/view?usp=sharing',
+  cv: 'https://drive.google.com/file/d/1CHDeAq6aM9MX_CpkkXBvaEg2x5-tbnDW/view?usp=sharing',
   address: 'Hà Nội, Việt Nam',
   availability: 'On-site (Hà Nội) & Remote Toàn quốc',
   education: 'Đại Học Mỏ - Địa Chất',
