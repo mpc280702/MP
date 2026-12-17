@@ -835,7 +835,9 @@ function loadDynamicHomeProjects() {
 // Background sync from MySQL API for root
 async function syncHomeProjectsFromApi() {
   try {
-    const res = await fetch('api/projects.php');
+    // Trang con nằm trong /pages/ hoặc /admin/ nên phải lùi một cấp để tới api/.
+    const inSubfolder = /\/(pages|admin)\//.test(window.location.pathname);
+    const res = await fetch(inSubfolder ? '../api/projects.php' : 'api/projects.php');
     const data = await res.json();
     if (data.success && Array.isArray(data.data) && data.data.length > 0) {
       let local = JSON.parse(localStorage.getItem('mp_custom_projects') || '[]');

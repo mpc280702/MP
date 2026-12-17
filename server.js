@@ -84,7 +84,7 @@ const SECURITY_HEADERS = {
   'Expires': '0',
   'Content-Security-Policy':
     "default-src 'self'; " +
-    "script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com; " +
+    "script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdn.jsdelivr.net; " +
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.tailwindcss.com; " +
     "font-src 'self' https://fonts.gstatic.com data:; " +
     "img-src 'self' data: https:; " +
@@ -155,7 +155,9 @@ const server = http.createServer((req, res) => {
   const clientIp =
     req.socket.remoteAddress || '127.0.0.1';
 
-  if (isRateLimited(clientIp)) {
+  // Chỉ giới hạn tần suất cho API: một trang có hàng chục ảnh/CSS/JS, giới hạn cả file tĩnh
+  // khiến người xem lướt vài trang là bị lỗi 429 và trang hiển thị thiếu.
+  if ((req.url || '').startsWith('/api') && isRateLimited(clientIp)) {
     res.writeHead(429, {
       'Content-Type':
         'text/plain; charset=utf-8',
