@@ -29,10 +29,22 @@ MP/
 │   ├── components.css               # Định dạng các component (Buttons, Cards, Badges)
 │   └── main.css                     # Custom scrollbar, animations, glassmorphism & utilities
 │
-├── js/                              # Mã nguồn JavaScript xử lý tương tác
-│   ├── main.js                      # Điều hướng Navbar, Mobile Menu & dynamic year
-│   ├── filter.js                    # Logic lọc danh mục dự án ở trang Selected Work
-│   └── contact.js                   # Xử lý form, bẫy Honeypot, XSS sanitization & submission cooldown
+├── js/                              # JavaScript (ES module, nạp bằng <script type="module">)
+│   ├── lib/dom.js                   # Tiện ích dùng chung: escapeHtml, onReady, apiUrl
+│   ├── lib/projects.js              # Đọc/đồng bộ dự án do quản trị viên thêm
+│   ├── main.js                      # Hiệu ứng, điều hướng, dự án mới trên trang chủ
+│   ├── filter.js                    # Trang Dự Án: lọc, xem nhanh (data-filter, data-project-modal)
+│   └── contact.js                   # Form liên hệ: kiểm tra, bẫy Honeypot, gửi tới api/contact.php
+│
+├── api/                             # Backend PHP 8.1+ (strict_types) cho XAMPP/Apache
+│   ├── http.php                     # Hàm JSON dùng chung (readJsonBody, jsonResponse, jsonError)
+│   ├── config.php, db.php           # Cấu hình, kết nối MySQL và cấu trúc bảng
+│   ├── auth_guard.php, admin_auth.php # Phiên đăng nhập quản trị, CSRF, đổi mật khẩu
+│   ├── contact.php, projects.php, messages.php, backup.php, system_info.php
+│   ├── data/                        # Dữ liệu riêng (mật khẩu, tin nhắn) — không commit, bị chặn truy cập web
+│   └── vendor/                      # PHPMailer (khai báo trong composer.json)
+│
+├── admin/                           # Trang quản trị (cần PHP, đăng nhập)
 │
 ├── assets/                          # Tài nguyên hình ảnh & tài liệu
 │   ├── images/                      # Ảnh chụp màn hình, ảnh dự án & mockup giao diện
@@ -42,10 +54,14 @@ MP/
 │
 ├── scripts/                         # Kịch bản tự động hóa và tiện ích
 │   ├── start-server.bat             # Script chạy server và tự mở trình duyệt
-│   └── push-to-github.bat           # Script tự động xác thực và đẩy code lên GitHub
+│   ├── push-to-github.bat           # Script tự động xác thực và đẩy code lên GitHub
+│   ├── set-admin-password.php       # Đặt mật khẩu quản trị
+│   ├── test_api_suite.php           # Kiểm thử form liên hệ: php scripts/test_api_suite.php [URL]
+│   └── validate-site.js             # Kiểm tra liên kết và dữ liệu cấu trúc (npm run check)
 │
-├── server.js                        # Máy chủ Node.js tích hợp OWASP Security Headers, Rate Limiter & Custom 404
-├── package.json                     # Quản lý metadata dự án và npm scripts (start, dev)
+├── server.js                        # Máy chủ Node.js chạy thử: security headers, gzip, cache, rate limit cho API
+├── package.json                     # npm scripts: start, build, check (Node >= 20)
+├── composer.json                    # Phụ thuộc PHP (PHPMailer)
 ├── start.bat                        # Phím tắt khởi động nhanh 1-click
 └── README.md                        # Tài liệu hướng dẫn dự án
 ```
