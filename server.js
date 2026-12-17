@@ -18,7 +18,7 @@ const MESSAGES_FILE = path.join(DATA_DIR, 'messages.json');
 
 // Đường dẫn tĩnh bị chặn (dữ liệu riêng tư, mã nguồn backend, script nội bộ).
 const BLOCKED_STATIC_PATTERN =
-  /(^|\/)(\.git|\.github|api|scripts|src|node_modules)(\/|$)|(^|\/)(messages\.json|admin_config\.json|package(-lock)?\.json|tsconfig\.json)$|\.(bat|php|md|ts|tsx|log|bak)$/i;
+  /(^|\/)(\.git|\.github|api|scripts|src|node_modules)(\/|$)|(^|\/)(messages\.json|admin_config\.json|package(-lock)?\.json|composer\.(json|lock))$|\.(bat|php|md|ts|tsx|log|bak)$/i;
 
 // Server Node chỉ dùng để chạy thử: API quản trị chỉ phục vụ request từ chính máy này.
 function isLoopback(req) {

@@ -56,7 +56,7 @@ AddDefaultCharset UTF-8
 FileETag None
 
 # 5. Chặn truy cập file/thư mục nhạy cảm (dữ liệu riêng tư, mã nguồn, script nội bộ)
-<FilesMatch "^(messages\.json|admin_config\.json|rate_limits\.json|package(-lock)?\.json|tsconfig\.json|\.htmlvalidate\.json|.*\.(bat|md|txt|sql|log|bak|ts|tsx))$">
+<FilesMatch "^(messages\.json|admin_config\.json|rate_limits\.json|package(-lock)?\.json|composer\.(json|lock)|\.htmlvalidate\.json|.*\.(bat|md|txt|sql|log|bak|ts|tsx))$">
     <IfModule mod_authz_core.c>
         Require all denied
     </IfModule>
