@@ -1,160 +1,121 @@
 <?php
+declare(strict_types=1);
+
 /**
- * api/messages.php — Admin Messages API for retrieving, updating, and deleting contact messages
+ * api/messages.php — Quản trị tin nhắn liên hệ: xem, đổi trạng thái, xóa.
+ *
+ *   GET ?status=&search=                     Danh sách (tối đa 200) kèm thống kê.
+ *   POST {action: update_status, id, status}  Đổi trạng thái.
+ *   POST {action: delete, id} | DELETE ?id=   Xóa một tin.
+ *   POST {action: mark_all_read}              Đánh dấu tất cả đã đọc.
  */
+
 require_once __DIR__ . '/auth_guard.php';
 require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/http.php';
 
 sendAdminJsonHeaders();
 requireAdmin();
 
-$method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+const MESSAGE_STATUSES = ['unread', 'read', 'replied'];
 
+$method = requestMethod();
 $pdo = getDBConnection();
+
+// Không có MySQL: chỉ đọc được bản sao lưu messages.json.
 if (!$pdo) {
-    // Fallback to messages.json if DB connection fails
-    $messagesFile = MESSAGES_FILE;
-    $jsonMessages = [];
-    if (file_exists($messagesFile)) {
-        $jsonMessages = json_decode(file_get_contents($messagesFile), true) ?: [];
+    if ($method !== 'GET') {
+        jsonError(500, 'Database connection failed.');
     }
-    
-    if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-        echo json_encode([
-            'success' => true,
-            'source' => 'json_fallback',
-            'db_connected' => false,
-            'data' => $jsonMessages,
-            'total' => count($jsonMessages),
-            'unread' => count($jsonMessages)
-        ], JSON_UNESCAPED_UNICODE);
-        exit;
-    }
-    
-    http_response_code(500);
-    echo json_encode(['success' => false, 'error' => 'Database connection failed.'], JSON_UNESCAPED_UNICODE);
-    exit;
+    $items = is_file(MESSAGES_FILE) ? json_decode((string) file_get_contents(MESSAGES_FILE), true) : [];
+    $items = is_array($items) ? $items : [];
+    jsonResponse([
+        'success'      => true,
+        'source'       => 'json_fallback',
+        'db_connected' => false,
+        'data'         => $items,
+        'total'        => count($items),
+        'unread'       => count($items),
+    ]);
 }
 
-// $method is already initialized at the top
+function deleteMessage(PDO $pdo, int $id): never
+{
+    if ($id <= 0) {
+        jsonError(400, 'ID không hợp lệ.');
+    }
+    $pdo->prepare('DELETE FROM `contact_messages` WHERE `id` = ?')->execute([$id]);
+    jsonResponse(['success' => true, 'message' => 'Đã xóa tin nhắn thành công!']);
+}
 
-// Handle GET: Retrieve list of messages with optional search and filter
 if ($method === 'GET') {
-    $status = $_GET['status'] ?? 'all';
-    $search = trim($_GET['search'] ?? '');
-    
+    $status = (string) ($_GET['status'] ?? 'all');
+    $search = trim((string) ($_GET['search'] ?? ''));
+
     $where = [];
     $params = [];
-    
-    if ($status !== 'all' && in_array($status, ['unread', 'read', 'replied'])) {
-        $where[] = "`status` = ?";
+    if (in_array($status, MESSAGE_STATUSES, true)) {
+        $where[] = '`status` = ?';
         $params[] = $status;
     }
-    
-    if (!empty($search)) {
-        $where[] = "(`name` LIKE ? OR `email` LIKE ? OR `purpose` LIKE ? OR `message` LIKE ?)";
-        $searchParam = "%$search%";
-        $params[] = $searchParam;
-        $params[] = $searchParam;
-        $params[] = $searchParam;
-        $params[] = $searchParam;
+    if ($search !== '') {
+        $where[] = '(`name` LIKE ? OR `email` LIKE ? OR `purpose` LIKE ? OR `message` LIKE ?)';
+        array_push($params, ...array_fill(0, 4, "%{$search}%"));
     }
-    
-    $whereSql = count($where) > 0 ? "WHERE " . implode(" AND ", $where) : "";
-    
-    // Total count & status counters
-    $statsStmt = $pdo->query("
-        SELECT 
-            COUNT(*) AS total,
-            SUM(CASE WHEN `status` = 'unread' THEN 1 ELSE 0 END) AS unread,
-            SUM(CASE WHEN `status` = 'read' THEN 1 ELSE 0 END) AS `read`,
-            SUM(CASE WHEN `status` = 'replied' THEN 1 ELSE 0 END) AS replied
-        FROM `contact_messages`
-    ");
-    $stats = $statsStmt->fetch(PDO::FETCH_ASSOC);
-    
-    $query = "SELECT * FROM `contact_messages` $whereSql ORDER BY `id` DESC LIMIT 200";
-    $stmt = $pdo->prepare($query);
+    $whereSql = $where ? 'WHERE ' . implode(' AND ', $where) : '';
+
+    $stats = $pdo->query(
+        "SELECT COUNT(*) AS total,
+                SUM(`status` = 'unread') AS unread,
+                SUM(`status` = 'read') AS `read`,
+                SUM(`status` = 'replied') AS replied
+         FROM `contact_messages`"
+    )->fetch();
+
+    $stmt = $pdo->prepare("SELECT * FROM `contact_messages` {$whereSql} ORDER BY `id` DESC LIMIT 200");
     $stmt->execute($params);
-    $messages = $stmt->fetchAll(PDO::FETCH_ASSOC);
-    
-    echo json_encode([
-        'success' => true,
-        'source' => 'mysql',
+
+    jsonResponse([
+        'success'      => true,
+        'source'       => 'mysql',
         'db_connected' => true,
-        'db_name' => DB_NAME,
-        'table' => 'contact_messages',
-        'stats' => [
-            'total' => (int)($stats['total'] ?? 0),
-            'unread' => (int)($stats['unread'] ?? 0),
-            'read' => (int)($stats['read'] ?? 0),
-            'replied' => (int)($stats['replied'] ?? 0)
-        ],
-        'data' => $messages
-    ], JSON_UNESCAPED_UNICODE);
-    exit;
+        'db_name'      => DB_NAME,
+        'table'        => 'contact_messages',
+        'stats'        => array_map('intval', [
+            'total'   => $stats['total'] ?? 0,
+            'unread'  => $stats['unread'] ?? 0,
+            'read'    => $stats['read'] ?? 0,
+            'replied' => $stats['replied'] ?? 0,
+        ]),
+        'data'         => $stmt->fetchAll(),
+    ]);
 }
 
-// Handle POST: Update status or action
-if ($method === 'POST') {
-    $rawInput = file_get_contents('php://input');
-    $input = json_decode($rawInput, true) ?: $_POST;
-    $action = $input['action'] ?? '';
-    
-    if ($action === 'update_status') {
-        $id = (int)($input['id'] ?? 0);
-        $newStatus = $input['status'] ?? 'unread';
-        
-        if ($id <= 0 || !in_array($newStatus, ['unread', 'read', 'replied'])) {
-            http_response_code(400);
-            echo json_encode(['success' => false, 'error' => 'Dữ liệu không hợp lệ.'], JSON_UNESCAPED_UNICODE);
-            exit;
-        }
-        
-        $stmt = $pdo->prepare("UPDATE `contact_messages` SET `status` = ?, `updated_at` = NOW() WHERE `id` = ?");
-        $stmt->execute([$newStatus, $id]);
-        
-        echo json_encode(['success' => true, 'message' => 'Đã cập nhật trạng thái thành công!'], JSON_UNESCAPED_UNICODE);
-        exit;
-    }
-    
-    if ($action === 'delete') {
-        $id = (int)($input['id'] ?? 0);
-        if ($id <= 0) {
-            http_response_code(400);
-            echo json_encode(['success' => false, 'error' => 'ID không hợp lệ.'], JSON_UNESCAPED_UNICODE);
-            exit;
-        }
-        
-        $stmt = $pdo->prepare("DELETE FROM `contact_messages` WHERE `id` = ?");
-        $stmt->execute([$id]);
-        
-        echo json_encode(['success' => true, 'message' => 'Đã xóa tin nhắn thành công!'], JSON_UNESCAPED_UNICODE);
-        exit;
-    }
-    
-    if ($action === 'mark_all_read') {
-        $pdo->exec("UPDATE `contact_messages` SET `status` = 'read' WHERE `status` = 'unread'");
-        echo json_encode(['success' => true, 'message' => 'Đã đánh dấu tất cả là đã đọc!'], JSON_UNESCAPED_UNICODE);
-        exit;
-    }
-}
-
-// Handle DELETE: Delete single message by id query param
 if ($method === 'DELETE') {
-    $id = (int)($_GET['id'] ?? 0);
-    if ($id <= 0) {
-        http_response_code(400);
-        echo json_encode(['success' => false, 'error' => 'ID không hợp lệ.'], JSON_UNESCAPED_UNICODE);
-        exit;
-    }
-    
-    $stmt = $pdo->prepare("DELETE FROM `contact_messages` WHERE `id` = ?");
-    $stmt->execute([$id]);
-    
-    echo json_encode(['success' => true, 'message' => 'Đã xóa tin nhắn thành công!'], JSON_UNESCAPED_UNICODE);
-    exit;
+    deleteMessage($pdo, (int) ($_GET['id'] ?? 0));
 }
 
-http_response_code(405);
-echo json_encode(['success' => false, 'error' => 'Phương thức không được hỗ trợ.'], JSON_UNESCAPED_UNICODE);
+if ($method === 'POST') {
+    $input = readJsonBody();
+    $id = (int) ($input['id'] ?? 0);
+
+    switch ($input['action'] ?? '') {
+        case 'update_status':
+            $newStatus = (string) ($input['status'] ?? 'unread');
+            if ($id <= 0 || !in_array($newStatus, MESSAGE_STATUSES, true)) {
+                jsonError(400, 'Dữ liệu không hợp lệ.');
+            }
+            $pdo->prepare('UPDATE `contact_messages` SET `status` = ?, `updated_at` = NOW() WHERE `id` = ?')
+                ->execute([$newStatus, $id]);
+            jsonResponse(['success' => true, 'message' => 'Đã cập nhật trạng thái thành công!']);
+
+        case 'delete':
+            deleteMessage($pdo, $id);
+
+        case 'mark_all_read':
+            $pdo->exec("UPDATE `contact_messages` SET `status` = 'read' WHERE `status` = 'unread'");
+            jsonResponse(['success' => true, 'message' => 'Đã đánh dấu tất cả là đã đọc!']);
+    }
+}
+
+jsonError(405, 'Phương thức không được hỗ trợ.');

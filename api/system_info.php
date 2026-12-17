@@ -1,4 +1,6 @@
 <?php
+declare(strict_types=1);
+
 /**
  * api/system_info.php — Server, PHP & MySQL Database Status API
  */

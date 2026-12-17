@@ -1,4 +1,6 @@
 <?php
+declare(strict_types=1);
+
 /**
  * api/rate_limit.php — Bộ giới hạn tần suất đơn giản dựa trên file (theo IP + khóa hành động).
  */

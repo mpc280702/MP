@@ -1,4 +1,6 @@
 <?php
+declare(strict_types=1);
+
 /**
  * api/auth_guard.php — Phiên đăng nhập quản trị, kiểm tra quyền và chống CSRF.
  *
@@ -6,6 +8,7 @@
  */
 
 require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/http.php';
 
 const ADMIN_SESSION_TTL = 2 * 60 * 60; // 2 giờ không hoạt động thì hết phiên
 
@@ -70,13 +73,11 @@ function sendAdminJsonHeaders(): void {
     header('X-Content-Type-Options: nosniff');
 }
 
-function adminJsonError(int $code, string $message): void {
-    http_response_code($code);
+function adminJsonError(int $code, string $message): never {
     if (!headers_sent()) {
         sendAdminJsonHeaders();
     }
-    echo json_encode(['success' => false, 'error' => $message, 'message' => $message], JSON_UNESCAPED_UNICODE);
-    exit;
+    jsonError($code, $message);
 }
 
 /**

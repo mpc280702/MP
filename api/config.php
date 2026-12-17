@@ -1,4 +1,6 @@
 <?php
+declare(strict_types=1);
+
 /**
  * api/config.php — Central Configuration for Database, SMTP & CORS
  */
@@ -30,7 +32,7 @@ define('ADMIN_CONFIG_FILE', DATA_DIR . '/admin_config.json');
 define('MESSAGES_FILE', DATA_DIR . '/messages.json');
 
 // 4. CORS Allowed Origins (chỉ dùng cho API công khai như form liên hệ)
-function handleCors() {
+function handleCors(): void {
     $allowedOrigins = [
         'https://mpc280702.github.io',
         'http://localhost',
@@ -44,7 +46,7 @@ function handleCors() {
     $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
 
     // Check if origin matches allowed list or local subnet/domain
-    if ($origin && (in_array($origin, $allowedOrigins) || preg_match('/^https?:\/\/(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+)(:\d+)?$/', $origin))) {
+    if ($origin && (in_array($origin, $allowedOrigins, true) || preg_match('/^https?:\/\/(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+)(:\d+)?$/', $origin))) {
         header("Access-Control-Allow-Origin: $origin");
     } else if (empty($origin)) {
         // Direct local or same-origin call

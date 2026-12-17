@@ -1,4 +1,6 @@
 <?php
+declare(strict_types=1);
+
 /**
  * Automated Test Suite for PHP + MySQL + PHPMailer + API Verification
  */
@@ -6,9 +8,10 @@ echo "========================================================\n";
 echo "    PORTFOLIO BACKEND AUTOMATED VERIFICATION SUITE      \n";
 echo "========================================================\n\n";
 
-$baseUrl = 'http://localhost/MP/api/contact.php';
+// Dùng: php scripts/test_api_suite.php [URL tới api/contact.php]
+$baseUrl = $argv[1] ?? 'http://localhost/mp-portfolio/api/contact.php';
 
-function testRequest($name, $method, $payload, $expectedStatus, $desc) {
+function testRequest(string $name, string $method, ?array $payload, int $expectedStatus, string $desc): void {
     global $baseUrl;
     echo "▶ [TEST] $name: $desc\n";
 
@@ -22,9 +25,8 @@ function testRequest($name, $method, $payload, $expectedStatus, $desc) {
     
     $response = curl_exec($ch);
     $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    curl_close($ch);
 
-    $json = json_decode($response, true);
+    $json = json_decode((string) $response, true);
 
     if ($httpCode === $expectedStatus) {
         echo "  ✅ PASS (HTTP $httpCode) - " . ($json['message'] ?? 'OK') . "\n";

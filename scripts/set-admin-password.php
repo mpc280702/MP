@@ -1,4 +1,6 @@
 <?php
+declare(strict_types=1);
+
 /**
  * scripts/set-admin-password.php — Đặt (hoặc đặt lại) mật khẩu quản trị.
  *

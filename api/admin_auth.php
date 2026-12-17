@@ -1,4 +1,6 @@
 <?php
+declare(strict_types=1);
+
 /**
  * api/admin_auth.php — Đăng nhập / đăng xuất / đổi mật khẩu quản trị.
  *
@@ -23,7 +25,7 @@ const MIN_PASSWORD_LENGTH = 10;
 function loadAdminPasswordHash(): ?string {
     if (is_file(ADMIN_CONFIG_FILE)) {
         $cfg = json_decode((string) file_get_contents(ADMIN_CONFIG_FILE), true);
-        if (is_array($cfg) && !empty($cfg['password_hash'])) {
+        if (is_array($cfg) && is_string($cfg['password_hash'] ?? null) && $cfg['password_hash'] !== '') {
             return $cfg['password_hash'];
         }
     }
@@ -46,24 +48,14 @@ function saveAdminPasswordHash(string $hash): bool {
     return $ok !== false;
 }
 
-function jsonOut(array $data, int $code = 200): void {
-    http_response_code($code);
-    echo json_encode($data, JSON_UNESCAPED_UNICODE);
-    exit;
-}
-
-$method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
-$raw = file_get_contents('php://input');
-$input = json_decode($raw ?: '', true);
-if (!is_array($input)) {
-    $input = $_POST;
-}
-$action = $input['action'] ?? ($_GET['action'] ?? 'check');
+$method = requestMethod();
+$input = readJsonBody();
+$action = inputString($input, 'action') ?: (inputString($_GET, 'action') ?: 'check');
 
 // Kiểm tra trạng thái đăng nhập (trả về CSRF token cho phiên hiện tại)
 if ($action === 'check') {
     $loggedIn = isAdminLoggedIn();
-    jsonOut([
+    jsonResponse([
         'success'    => true,
         'logged_in'  => $loggedIn,
         'user'       => $loggedIn ? ($_SESSION['admin_user'] ?? 'Admin') : null,
@@ -112,7 +104,7 @@ if ($action === 'login') {
         saveAdminPasswordHash(password_hash($password, PASSWORD_DEFAULT));
     }
 
-    jsonOut([
+    jsonResponse([
         'success'    => true,
         'message'    => 'Đăng nhập trang quản trị thành công!',
         'user'       => $_SESSION['admin_user'],
@@ -125,7 +117,7 @@ if ($action === 'logout') {
         verifyAdminCsrf();
     }
     destroyAdminSession();
-    jsonOut(['success' => true, 'message' => 'Đã đăng xuất an toàn.']);
+    jsonResponse(['success' => true, 'message' => 'Đã đăng xuất an toàn.']);
 }
 
 if ($action === 'change_password') {
@@ -148,7 +140,7 @@ if ($action === 'change_password') {
     }
 
     session_regenerate_id(true);
-    jsonOut(['success' => true, 'message' => 'Đã thay đổi mật khẩu quản trị thành công!']);
+    jsonResponse(['success' => true, 'message' => 'Đã thay đổi mật khẩu quản trị thành công!']);
 }
 
 adminJsonError(400, 'Hành động không hợp lệ.');

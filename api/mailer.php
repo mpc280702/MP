@@ -1,4 +1,6 @@
 <?php
+declare(strict_types=1);
+
 /**
  * api/mailer.php — PHPMailer + SMTP Mail Dispatcher
  */
@@ -15,16 +17,17 @@ use PHPMailer\PHPMailer\SMTP;
  * @param array $data Form submission details (name, email, purpose, message, id)
  * @return array ['sent' => bool, 'error' => string|null, 'method' => string]
  */
-function sendContactEmail(array $data) {
-    $name = htmlspecialchars($data['name'] ?? 'Khách truy cập');
-    $senderEmail = $data['email'] ?? 'unknown@example.com';
-    $purpose = htmlspecialchars($data['purpose'] ?? 'Liên hệ trao đổi');
-    $message = nl2br(htmlspecialchars($data['message'] ?? ''));
-    $rawMessage = $data['message'] ?? '';
+function sendContactEmail(array $data): array {
+    $name = htmlspecialchars((string) ($data['name'] ?? 'Khách truy cập'));
+    $senderEmail = (string) ($data['email'] ?? 'unknown@example.com');
+    $safeEmail = htmlspecialchars($senderEmail);
+    $purpose = htmlspecialchars((string) ($data['purpose'] ?? 'Liên hệ trao đổi'));
+    $message = nl2br(htmlspecialchars((string) ($data['message'] ?? '')));
+    $rawMessage = (string) ($data['message'] ?? '');
     // Giá trị thô dùng cho tiêu đề và nội dung văn bản thuần (không phải HTML)
     $rawName = (string) ($data['name'] ?? 'Khách truy cập');
     $rawPurpose = (string) ($data['purpose'] ?? 'Liên hệ trao đổi');
-    $id = $data['id'] ?? 'N/A';
+    $id = (string) ($data['id'] ?? 'N/A');
     $sentTime = (new DateTime('now', new DateTimeZone('Asia/Ho_Chi_Minh')))->format('d/m/Y H:i:s');
 
     // If SMTP is not configured with credentials (e.g. testing in local XAMPP without credentials)
@@ -97,7 +100,7 @@ function sendContactEmail(array $data) {
                     </tr>
                     <tr>
                         <td style="padding: 8px 0; color: #B8D3CB; font-size: 13px; font-weight: bold;">ĐỊA CHỈ EMAIL:</td>
-                        <td style="padding: 8px 0;"><a href="mailto:' . $senderEmail . '" style="color: #00DF89; text-decoration: none; font-weight: bold;">' . $senderEmail . '</a></td>
+                        <td style="padding: 8px 0;"><a href="mailto:' . $safeEmail . '" style="color: #00DF89; text-decoration: none; font-weight: bold;">' . $safeEmail . '</a></td>
                     </tr>
                     <tr>
                         <td style="padding: 8px 0; color: #B8D3CB; font-size: 13px; font-weight: bold;">MỤC ĐÍCH:</td>
@@ -115,7 +118,7 @@ function sendContactEmail(array $data) {
                 </div>
 
                 <div style="text-align: center; margin-top: 24px;">
-                    <a href="mailto:' . $senderEmail . '?subject=Re: ' . rawurlencode("[Portfolio] $purpose - Cao Ngọc Minh phản hồi") . '" style="display: inline-block; background-color: #00DF89; color: #04201A; font-weight: bold; font-size: 14px; padding: 12px 28px; border-radius: 10px; text-decoration: none;">
+                    <a href="mailto:' . $safeEmail . '?subject=Re: ' . rawurlencode("[Portfolio] $purpose - Cao Ngọc Minh phản hồi") . '" style="display: inline-block; background-color: #00DF89; color: #04201A; font-weight: bold; font-size: 14px; padding: 12px 28px; border-radius: 10px; text-decoration: none;">
                         Trả lời trực tiếp cho ' . $name . '
                     </a>
                 </div>
@@ -131,7 +134,7 @@ function sendContactEmail(array $data) {
 
         $mail->send();
         return ['sent' => true, 'method' => 'smtp_phpmailer', 'error' => null];
-    } catch (Exception $e) {
+    } catch (Exception) {
         error_log("PHPMailer error: " . $mail->ErrorInfo);
         return ['sent' => false, 'method' => 'smtp_phpmailer', 'error' => $mail->ErrorInfo];
     }

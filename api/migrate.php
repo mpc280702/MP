@@ -1,4 +1,6 @@
 <?php
+declare(strict_types=1);
+
 /**
  * Database Migration & Seeding Script
  * Run this to ensure the database and table exist, and import messages.json.
@@ -23,20 +25,7 @@ if (!$pdo) {
 echo "✅ Connected to MySQL successfully.\n";
 
 // Ensure table exists
-$sqlCreateTable = "CREATE TABLE IF NOT EXISTS `contact_messages` (
-    `id` INT AUTO_INCREMENT PRIMARY KEY,
-    `name` VARCHAR(255) NOT NULL,
-    `email` VARCHAR(255) NOT NULL,
-    `purpose` VARCHAR(255) DEFAULT 'Liên hệ trao đổi',
-    `message` TEXT NOT NULL,
-    `ip_address` VARCHAR(45) NULL,
-    `user_agent` TEXT NULL,
-    `status` ENUM('unread', 'read', 'replied') DEFAULT 'unread',
-    `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
-    `updated_at` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;";
-
-$pdo->exec($sqlCreateTable);
+$pdo->exec(CONTACT_MESSAGES_SCHEMA);
 echo "✅ Table `contact_messages` is ready.\n";
 
 // Import existing messages from messages.json
@@ -59,12 +48,12 @@ if (file_exists($messagesFile)) {
             $message = $msg['Lời nhắn'] ?? $msg['message'] ?? '';
             $date = date('Y-m-d H:i:s');
             if (!empty($msg['timestamp'])) {
-                $ts = strtotime($msg['timestamp']);
+                $ts = strtotime((string) $msg['timestamp']);
                 if ($ts !== false) {
                     $date = date('Y-m-d H:i:s', $ts);
                 }
             } elseif (!empty($msg['submittedAt'])) {
-                $ts = strtotime($msg['submittedAt']);
+                $ts = strtotime((string) $msg['submittedAt']);
                 if ($ts !== false) {
                     $date = date('Y-m-d H:i:s', $ts);
                 }
