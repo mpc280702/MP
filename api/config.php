@@ -24,7 +24,12 @@ define('SMTP_PASS', getenv('SMTP_PASS') ?: '');
 define('SMTP_FROM_EMAIL', getenv('SMTP_FROM_EMAIL') ?: 'no-reply@portfolio.local');
 define('SMTP_FROM_NAME', getenv('SMTP_FROM_NAME') ?: 'Cao Ngọc Minh Portfolio');
 
-// 3. CORS Allowed Origins
+// 3. Private data directory (blocked from HTTP by api/data/.htaccess, ignored by git)
+define('DATA_DIR', getenv('PORTFOLIO_DATA_DIR') ?: __DIR__ . '/data');
+define('ADMIN_CONFIG_FILE', DATA_DIR . '/admin_config.json');
+define('MESSAGES_FILE', DATA_DIR . '/messages.json');
+
+// 4. CORS Allowed Origins (chỉ dùng cho API công khai như form liên hệ)
 function handleCors() {
     $allowedOrigins = [
         'https://mpc280702.github.io',

@@ -3,17 +3,17 @@
  * api/projects.php — Portfolio Projects API (CRUD with MySQL PDO & JSON fallback)
  */
 
-header('Content-Type: application/json; charset=UTF-8');
-header('Access-Control-Allow-Origin: *');
-header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
-header('Access-Control-Allow-Headers: Content-Type');
-
-if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
-    http_response_code(200);
-    exit;
-}
-
+require_once __DIR__ . '/auth_guard.php';
 require_once __DIR__ . '/db.php';
+
+header('Content-Type: application/json; charset=UTF-8');
+
+// GET (danh sách dự án) là công khai cho website; mọi thao tác ghi/xóa cần đăng nhập quản trị.
+if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+    handleCors();
+} else {
+    requireAdmin();
+}
 
 // Ensure table exists
 function initProjectsTable($pdo) {
@@ -186,6 +186,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $year = trim($input['year'] ?? date('Y'));
     $link = trim($input['link'] ?? 'pages/selected-work.html');
     $is_featured = isset($input['is_featured']) ? intval($input['is_featured']) : 1;
+
+    // Chỉ cho phép liên kết/ảnh an toàn (chặn javascript:, vbscript:, ...)
+    $isSafeUrl = function ($url, $allowDataImage = false) {
+        if ($url === '') return true;
+        if ($allowDataImage && preg_match('#^data:image/(png|jpe?g|gif|webp);base64,#i', $url)) return true;
+        if (preg_match('#^https?://#i', $url)) return true;
+        return !preg_match('#^[a-z][a-z0-9+.-]*:#i', $url) && strpos($url, '//') !== 0;
+    };
+    if (!$isSafeUrl($link)) {
+        $link = 'pages/selected-work.html';
+    }
+    if (!$isSafeUrl($image, true)) {
+        $image = 'assets/images/ulibee-product-campaign-kv.jpg';
+    }
 
     if (empty($name)) {
         http_response_code(400);

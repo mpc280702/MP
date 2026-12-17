@@ -34,6 +34,23 @@ jobs:
       - name: Build and validate
         run: npm run build
 
+      # Chỉ đóng gói phần website tĩnh. GitHub Pages không chạy PHP, nên
+      # api/, admin/, scripts/, file .bat, file cấu hình và tài liệu nội bộ
+      # KHÔNG được đưa lên (tránh lộ mã nguồn backend và dữ liệu).
+      - name: Assemble public site
+        run: |
+          mkdir -p _site
+          cp index.html 404.html robots.txt sitemap.xml projects.json _site/
+          cp -r pages css js _site/
+          mkdir -p _site/assets
+          cp -r assets/images _site/assets/
+          touch _site/.nojekyll
+
+      - name: Upload site artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
   deploy:
     needs: build
     runs-on: ubuntu-latest
@@ -42,16 +59,8 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
       - name: Configure Pages
         uses: actions/configure-pages@v5
-
-      - name: Upload site artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: .
 
       - name: Deploy to GitHub Pages
         id: deployment

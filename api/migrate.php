@@ -4,6 +4,11 @@
  * Run this to ensure the database and table exist, and import messages.json.
  */
 
+if (PHP_SAPI !== 'cli') {
+    http_response_code(404);
+    exit;
+}
+
 require_once __DIR__ . '/db.php';
 
 echo "=== Portfolio MySQL Database Migration ===\n\n";
@@ -35,7 +40,10 @@ $pdo->exec($sqlCreateTable);
 echo "✅ Table `contact_messages` is ready.\n";
 
 // Import existing messages from messages.json
-$messagesFile = __DIR__ . '/../messages.json';
+$messagesFile = MESSAGES_FILE;
+if (!file_exists($messagesFile) && file_exists(__DIR__ . '/../messages.json')) {
+    $messagesFile = __DIR__ . '/../messages.json'; // vị trí cũ
+}
 if (file_exists($messagesFile)) {
     $raw = file_get_contents($messagesFile);
     $items = json_decode($raw, true);

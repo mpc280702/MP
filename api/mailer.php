@@ -21,13 +21,16 @@ function sendContactEmail(array $data) {
     $purpose = htmlspecialchars($data['purpose'] ?? 'Liên hệ trao đổi');
     $message = nl2br(htmlspecialchars($data['message'] ?? ''));
     $rawMessage = $data['message'] ?? '';
+    // Giá trị thô dùng cho tiêu đề và nội dung văn bản thuần (không phải HTML)
+    $rawName = (string) ($data['name'] ?? 'Khách truy cập');
+    $rawPurpose = (string) ($data['purpose'] ?? 'Liên hệ trao đổi');
     $id = $data['id'] ?? 'N/A';
     $sentTime = (new DateTime('now', new DateTimeZone('Asia/Ho_Chi_Minh')))->format('d/m/Y H:i:s');
 
     // If SMTP is not configured with credentials (e.g. testing in local XAMPP without credentials)
     if (!SMTP_ENABLED || empty(SMTP_USER) || empty(SMTP_PASS)) {
         // Try standard mail() or log for development
-        $subject = "[Portfolio] $purpose - Từ $name";
+        $subject = "[Portfolio] $rawPurpose - Từ $rawName";
         $encodedSubject = "=?UTF-8?B?" . base64_encode($subject) . "?=";
         $headers = "From: " . (SMTP_FROM_EMAIL ?: $senderEmail) . "\r\n";
         $headers .= "Reply-To: $senderEmail\r\n";
@@ -36,9 +39,9 @@ function sendContactEmail(array $data) {
         
         $body = "Chào Cao Ngọc Minh,\n\nBạn nhận được một tin nhắn mới từ Portfolio Website:\n\n";
         $body .= "Mã tin nhắn: #$id\n";
-        $body .= "Họ và tên: $name\n";
+        $body .= "Họ và tên: $rawName\n";
         $body .= "Email người gửi: $senderEmail\n";
-        $body .= "Mục đích: $purpose\n\n";
+        $body .= "Mục đích: $rawPurpose\n\n";
         $body .= "Nội dung lời nhắn:\n$rawMessage\n\n";
         $body .= "---\nThời gian gửi: $sentTime (GMT+7)\n";
 
@@ -68,11 +71,11 @@ function sendContactEmail(array $data) {
         $fromEmail = SMTP_FROM_EMAIL ?: SMTP_USER;
         $mail->setFrom($fromEmail, SMTP_FROM_NAME);
         $mail->addAddress(MAIL_TO, MAIL_TO_NAME);
-        $mail->addReplyTo($senderEmail, $name);
+        $mail->addReplyTo($senderEmail, $rawName);
 
         // Content
         $mail->isHTML(true);
-        $mail->Subject = "[Portfolio Website] $purpose — Từ $name";
+        $mail->Subject = "[Portfolio Website] $rawPurpose — Từ $rawName";
 
         // Modern HTML Email Template
         $htmlBody = '
@@ -124,7 +127,7 @@ function sendContactEmail(array $data) {
         </div>';
 
         $mail->Body = $htmlBody;
-        $mail->AltBody = "Chào Cao Ngọc Minh,\n\nBạn có lời nhắn mới từ $name ($senderEmail):\nMục đích: $purpose\n\nNội dung:\n$rawMessage\n\nThời gian: $sentTime";
+        $mail->AltBody = "Chào Cao Ngọc Minh,\n\nBạn có lời nhắn mới từ $rawName ($senderEmail):\nMục đích: $rawPurpose\n\nNội dung:\n$rawMessage\n\nThời gian: $sentTime";
 
         $mail->send();
         return ['sent' => true, 'method' => 'smtp_phpmailer', 'error' => null];

@@ -11,6 +11,20 @@ const MAX_BODY_BYTES = 64 * 1024;
 
 const requestCounts = new Map();
 
+// Dữ liệu riêng tư (tin nhắn liên hệ) nằm trong api/data/ — không bao giờ phục vụ dưới dạng file tĩnh.
+const DATA_DIR = path.join(ROOT_DIR, 'api', 'data');
+const MESSAGES_FILE = path.join(DATA_DIR, 'messages.json');
+
+// Đường dẫn tĩnh bị chặn (dữ liệu riêng tư, mã nguồn backend, script nội bộ).
+const BLOCKED_STATIC_PATTERN =
+  /(^|\/)(\.git|\.github|api|scripts|src|node_modules)(\/|$)|(^|\/)(messages\.json|admin_config\.json|package(-lock)?\.json|tsconfig\.json)$|\.(bat|php|md|ts|tsx|log|bak)$/i;
+
+// Server Node chỉ dùng để chạy thử: API quản trị chỉ phục vụ request từ chính máy này.
+function isLoopback(req) {
+  const addr = (req.socket && req.socket.remoteAddress) || '';
+  return addr === '127.0.0.1' || addr === '::1' || addr === '::ffff:127.0.0.1';
+}
+
 setInterval(() => {
   const now = Date.now();
 
@@ -274,11 +288,8 @@ const server = http.createServer((req, res) => {
           const data =
             sanitizeContactPayload(parsed);
 
-          const messagesFile =
-            path.join(
-              ROOT_DIR,
-              'messages.json'
-            );
+          const messagesFile = MESSAGES_FILE;
+          fs.mkdirSync(DATA_DIR, { recursive: true });
 
           let messages = [];
 
@@ -345,7 +356,11 @@ const server = http.createServer((req, res) => {
 
   // Handle /api/messages or /api/messages.php (GET)
   if (req.method === 'GET' && (reqPath === '/api/messages' || reqPath === '/api/messages.php')) {
-    const messagesFile = path.join(ROOT_DIR, 'messages.json');
+    if (!isLoopback(req)) {
+      sendJSON(res, 403, { success: false, error: 'Chỉ truy cập được từ máy chủ cục bộ.' });
+      return;
+    }
+    const messagesFile = MESSAGES_FILE;
     let messages = [];
     if (fs.existsSync(messagesFile)) {
       try {
@@ -380,6 +395,11 @@ const server = http.createServer((req, res) => {
         data: projects,
         total: projects.length
       });
+      return;
+    }
+
+    if (!isLoopback(req)) {
+      sendJSON(res, 403, { success: false, error: 'Chỉ truy cập được từ máy chủ cục bộ.' });
       return;
     }
 
@@ -500,7 +520,8 @@ const server = http.createServer((req, res) => {
 
   if (
     relative.startsWith('..') ||
-    path.isAbsolute(relative)
+    path.isAbsolute(relative) ||
+    BLOCKED_STATIC_PATTERN.test(relative.split(path.sep).join('/'))
   ) {
     res.writeHead(403, {
       'Content-Type':

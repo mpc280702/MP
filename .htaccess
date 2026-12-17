@@ -41,9 +41,10 @@ AddDefaultCharset UTF-8
 
 # 3. HTTP Headers (Cache-Control & CORS)
 <IfModule mod_headers.c>
-    Header set Access-Control-Allow-Origin "*"
-    Header set Access-Control-Allow-Methods "GET, POST, OPTIONS"
-    Header set Access-Control-Allow-Headers "Content-Type, Accept"
+    # CORS cho API công khai được xử lý trong api/config.php (handleCors); không mở "*" cho toàn site.
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
     Header set Connection "keep-alive"
 
     <FilesMatch "\.(ico|pdf|flv|jpg|jpeg|png|gif|webp|js|css|swf|svg|woff|woff2|ttf)$">
@@ -53,3 +54,25 @@ AddDefaultCharset UTF-8
 
 # 4. Disable ETags
 FileETag None
+
+# 5. Chặn truy cập file/thư mục nhạy cảm (dữ liệu riêng tư, mã nguồn, script nội bộ)
+<FilesMatch "^(messages\.json|admin_config\.json|rate_limits\.json|package(-lock)?\.json|tsconfig\.json|\.htmlvalidate\.json|.*\.(bat|md|txt|sql|log|bak|ts|tsx))$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+# Cho phép robots.txt
+<Files "robots.txt">
+    <IfModule mod_authz_core.c>
+        Require all granted
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Allow from all
+    </IfModule>
+</Files>
+RedirectMatch 404 "(^|/)(\.git|\.github|scripts|src|api/data|api/vendor)(/|$)"

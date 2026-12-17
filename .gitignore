@@ -17,3 +17,9 @@ desktop.ini
 .tempmediaStorage/
 .git_tools/
 messages.json
+
+# Private runtime data (admin password hash, contact messages, rate limits)
+api/data/*
+!api/data/.htaccess
+!api/data/README.md
+api/admin_config.json

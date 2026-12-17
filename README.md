@@ -86,3 +86,20 @@ MP/
 - **Typography cao cấp**: Sử dụng bộ font Roboto và Google Material Symbols Icons sắc nét.
 - **Responsive 100%**: Tối ưu hiển thị hoàn hảo trên Desktop, Tablet và Mobile.
 
+
+---
+
+## 🔐 Trang Quản Trị (Admin) — Thiết lập bắt buộc
+
+Trang quản trị (`/admin/`) và các API quản trị (`api/messages.php`, `api/backup.php`, `api/system_info.php`, thao tác ghi/xóa của `api/projects.php`) **chỉ hoạt động khi đã đăng nhập** và chỉ chạy trên máy chủ PHP (XAMPP). GitHub Pages chỉ phục vụ phần website tĩnh.
+
+1. Đặt mật khẩu quản trị lần đầu (không còn mật khẩu mặc định):
+   ```bash
+   php scripts/set-admin-password.php
+   # Windows/XAMPP: C:\xampp\php\php.exe scripts\set-admin-password.php
+   ```
+   Hash mật khẩu được lưu trong `api/data/admin_config.json` (không commit lên git). Có thể dùng biến môi trường `ADMIN_PASSWORD_HASH` thay thế.
+2. Mở `http://localhost/<thu-muc>/admin/login.html` để đăng nhập.
+3. Bảo mật đi kèm: phiên đăng nhập cookie `HttpOnly` + `SameSite=Strict`, chống CSRF bằng header `X-CSRF-Token`, khóa tạm 15 phút sau 5 lần nhập sai, phiên hết hạn sau 2 giờ không hoạt động.
+4. Dữ liệu riêng tư (`messages.json`, giới hạn tần suất, hash mật khẩu) nằm trong `api/data/`, bị chặn truy cập HTTP bằng `.htaccess`.
+5. Chạy chuyển đổi dữ liệu chỉ từ dòng lệnh: `php api/migrate.php`.

@@ -1,0 +1,8 @@
+# Thư mục dữ liệu riêng tư: chặn mọi truy cập HTTP trực tiếp.
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>

@@ -2,24 +2,18 @@
 /**
  * api/messages.php — Admin Messages API for retrieving, updating, and deleting contact messages
  */
-header("Content-Type: application/json; charset=UTF-8");
-header("Access-Control-Allow-Origin: *");
-header("Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS");
-header("Access-Control-Allow-Headers: Content-Type, Accept");
-
+require_once __DIR__ . '/auth_guard.php';
 require_once __DIR__ . '/db.php';
 
-$method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+sendAdminJsonHeaders();
+requireAdmin();
 
-if ($method === 'OPTIONS') {
-    http_response_code(200);
-    exit;
-}
+$method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
 $pdo = getDBConnection();
 if (!$pdo) {
     // Fallback to messages.json if DB connection fails
-    $messagesFile = __DIR__ . '/../messages.json';
+    $messagesFile = MESSAGES_FILE;
     $jsonMessages = [];
     if (file_exists($messagesFile)) {
         $jsonMessages = json_decode(file_get_contents($messagesFile), true) ?: [];

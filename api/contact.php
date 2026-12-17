@@ -5,6 +5,7 @@ header("Content-Type: application/json; charset=UTF-8");
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/mailer.php';
+require_once __DIR__ . '/rate_limit.php';
 
 // Handle dynamic CORS for GitHub Pages & Localhost
 handleCors();
@@ -32,11 +33,28 @@ if (!empty($honeypot)) {
     exit;
 }
 
-// 3. Extract and Sanitize Fields
-$name = htmlspecialchars(trim($input['name'] ?? $input['Họ và tên'] ?? ''));
-$email = filter_var(trim($input['email'] ?? $input['Email'] ?? $input['Email người gửi'] ?? ''), FILTER_SANITIZE_EMAIL);
-$purpose = htmlspecialchars(trim($input['purpose'] ?? $input['Mục đích'] ?? $input['Mục đích hợp tác'] ?? 'Liên hệ trao đổi'));
-$message = htmlspecialchars(trim($input['message'] ?? $input['Lời nhắn'] ?? $input['Nội dung lời nhắn'] ?? ''));
+// 2b. Server-side rate limit: tối đa 5 lần gửi mỗi 10 phút cho mỗi IP
+$retryAfter = rateLimitRetryAfter('contact_form', 5, 600);
+if ($retryAfter > 0) {
+    header('Retry-After: ' . $retryAfter);
+    http_response_code(429);
+    echo json_encode(['success' => false, 'message' => 'Bạn đã gửi quá nhiều lần. Vui lòng thử lại sau ít phút.'], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+// 3. Extract and normalize fields.
+// Dữ liệu được lưu NGUYÊN BẢN (không htmlspecialchars) và chỉ escape khi hiển thị,
+// tránh lỗi mã hóa hai lần (ví dụ "&" hiển thị thành "&amp;").
+$cleanText = function ($value, bool $multiline = false) {
+    $value = is_string($value) ? $value : '';
+    // Loại bỏ ký tự điều khiển (giữ xuống dòng cho nội dung nhiều dòng)
+    $pattern = $multiline ? '/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u' : '/[\x00-\x1F\x7F]/u';
+    return trim((string) preg_replace($pattern, '', $value));
+};
+$name = $cleanText($input['name'] ?? $input['Họ và tên'] ?? '');
+$email = trim((string) ($input['email'] ?? $input['Email'] ?? $input['Email người gửi'] ?? ''));
+$purpose = $cleanText($input['purpose'] ?? $input['Mục đích'] ?? $input['Mục đích hợp tác'] ?? '') ?: 'Liên hệ trao đổi';
+$message = $cleanText($input['message'] ?? $input['Lời nhắn'] ?? $input['Nội dung lời nhắn'] ?? '', true);
 
 // 4. Server-Side Validation
 if (mb_strlen($name) < 2 || mb_strlen($name) > 120) {
@@ -51,14 +69,22 @@ if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 180) {
     exit;
 }
 
+if (mb_strlen($purpose) > 180) {
+    http_response_code(400);
+    echo json_encode(['success' => false, 'message' => 'Mục đích liên hệ quá dài.'], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
 if (mb_strlen($message) < 5 || mb_strlen($message) > 5000) {
     http_response_code(400);
     echo json_encode(['success' => false, 'message' => 'Vui lòng nhập nội dung lời nhắn (từ 5 - 5000 ký tự).'], JSON_UNESCAPED_UNICODE);
     exit;
 }
 
+rateLimitHit('contact_form', 600);
+
 $ipAddress = $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1';
-$userAgent = $_SERVER['HTTP_USER_AGENT'] ?? 'Unknown';
+$userAgent = mb_substr($_SERVER['HTTP_USER_AGENT'] ?? 'Unknown', 0, 500);
 
 // 5. Save to MySQL Database (PDO Prepared Statement)
 $dbSaved = false;
@@ -76,8 +102,11 @@ try {
     // Do not output internal SQL error to client
 }
 
-// 6. Persistent Local Backup (messages.json)
-$messagesFile = __DIR__ . '/../messages.json';
+// 6. Persistent Local Backup (api/data/messages.json — bị chặn truy cập HTTP)
+$messagesFile = MESSAGES_FILE;
+if (!is_dir(DATA_DIR)) {
+    @mkdir(DATA_DIR, 0750, true);
+}
 $messages = [];
 if (file_exists($messagesFile)) {
     $existing = json_decode(file_get_contents($messagesFile), true);
@@ -97,7 +126,8 @@ $logData = [
     'localTime' => (new DateTime('now', new DateTimeZone('Asia/Ho_Chi_Minh')))->format('H:i:s d/m/Y')
 ];
 array_unshift($messages, $logData);
-@file_put_contents($messagesFile, json_encode($messages, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+$messages = array_slice($messages, 0, 1000); // giới hạn kích thước file sao lưu
+@file_put_contents($messagesFile, json_encode($messages, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), LOCK_EX);
 
 // 7. Send Email via PHPMailer / SMTP
 $mailResult = sendContactEmail([
