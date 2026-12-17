@@ -1,6 +1,7 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const zlib = require('zlib');
 
 const PORT = process.env.PORT || 3000;
 const ROOT_DIR = path.resolve(__dirname);
@@ -574,11 +575,30 @@ function serveFile(
     MIME_TYPES[ext] ||
     'application/octet-stream';
 
-  res.writeHead(200, {
+  // HTML luôn kiểm tra bản mới; ảnh/CSS/JS/font được trình duyệt giữ 1 ngày
+  // để chuyển trang không phải tải lại toàn bộ tài nguyên.
+  const cacheHeaders = ext === '.html'
+    ? { 'Cache-Control': 'no-cache' }
+    : { 'Cache-Control': 'public, max-age=86400', Pragma: '', Expires: '' };
+
+  const headers = {
     'Content-Type':
       contentType,
-    ...SECURITY_HEADERS
-  });
+    ...SECURITY_HEADERS,
+    ...cacheHeaders
+  };
+  for (const key of Object.keys(headers)) {
+    if (headers[key] === '') delete headers[key];
+  }
+
+  // Nén gzip cho file văn bản (HTML/CSS/JS/JSON/SVG) khi trình duyệt hỗ trợ.
+  const compressible = ['.html', '.css', '.js', '.json', '.svg', '.txt'].includes(ext);
+  const acceptsGzip = /\bgzip\b/.test(res.req?.headers['accept-encoding'] || '');
+  const useGzip = compressible && acceptsGzip;
+  if (compressible) headers['Vary'] = 'Accept-Encoding';
+  if (useGzip) headers['Content-Encoding'] = 'gzip';
+
+  res.writeHead(200, headers);
 
   if (res.req?.method === 'HEAD') {
     res.end();
@@ -590,7 +610,11 @@ function serveFile(
       filePath
     );
 
-  stream.pipe(res);
+  if (useGzip) {
+    stream.pipe(zlib.createGzip()).pipe(res);
+  } else {
+    stream.pipe(res);
+  }
 
   stream.on(
     'error',
