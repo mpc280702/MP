@@ -1,19 +1,13 @@
 /**
  * CAO NGOC MINH PORTFOLIO — CONTACT FORM HANDLER
  * Production backend logic communicating with PHP API (MySQL + PHPMailer SMTP).
+ * Nạp bằng <script type="module">.
  */
+
+import { apiUrl, escapeHtml as escapeHTML, onReady } from './lib/dom.js';
 
 const CONTACT_TARGET_EMAIL = 'mngoc1285l@gmail.com';
 const SUBMIT_TIMEOUT_MS = 8000;
-
-function escapeHTML(value) {
-  return String(value ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#x27;');
-}
 
 function updateLocalClock() {
   const timeEl =
@@ -242,8 +236,7 @@ async function attachContactFormHandler(
     }
 
     // Determine PHP API Endpoint (Relative for local/hosting, or global override)
-    const isPagesFolder = window.location.pathname.includes('/pages/');
-    const apiEndpoint = window.PORTFOLIO_API_URL || (isPagesFolder ? '../api/contact.php' : 'api/contact.php');
+    const apiEndpoint = window.PORTFOLIO_API_URL || apiUrl('contact.php');
 
     const payload = {
       name: rawData.name,
@@ -308,7 +301,7 @@ async function attachContactFormHandler(
   });
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+onReady(() => {
   updateLocalClock();
   window.setInterval(updateLocalClock, 1000);
 

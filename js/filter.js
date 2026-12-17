@@ -1,56 +1,17 @@
 /**
- * SELECTED WORK FILTER & DYNAMIC PORTFOLIO SCRIPT (CAO NGỌC MINH)
+ * js/filter.js — Trang Dự Án (pages/selected-work.html): lọc theo nhóm, xem nhanh dự án,
+ * và hiển thị dự án do quản trị viên thêm. Nạp bằng <script type="module">.
+ *
+ * HTML không còn onclick: nút lọc dùng data-filter, thẻ xem nhanh dùng data-project-modal,
+ * nút đóng dùng data-modal-close.
  */
 
-function escapeHtml(text) {
-  if (!text) return '';
-  return String(text)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
+import { escapeHtml, onReady } from './lib/dom.js';
+import { onStoredProjectsChange, readStoredProjects, syncProjectsFromApi, toCardModel } from './lib/projects.js';
 
-function filterProjects(category, event) {
-  const buttons = document.querySelectorAll('.filter-btn');
-  const cards = document.querySelectorAll('.project-card');
+const STATIC_PROJECT_COUNT = 12;
 
-  // Find active button reliably
-  let activeBtn = event ? event.currentTarget : (window.event ? window.event.currentTarget : null);
-
-  // Update button active state
-  buttons.forEach(btn => {
-    btn.classList.remove('btn-accent-gradient', 'shadow-md', 'bg-white', 'text-primary-green', 'text-[#04201A]');
-    btn.classList.add('bg-[#072C24]', 'text-[#DDE8E4]', 'border', 'border-white/15');
-  });
-
-  if (activeBtn) {
-    activeBtn.classList.remove('bg-[#072C24]', 'text-[#DDE8E4]', 'border-white/15');
-    activeBtn.classList.add('btn-accent-gradient', 'shadow-md');
-  }
-
-  // Filter project cards
-  let visibleCount = 0;
-  cards.forEach(card => {
-    const cardCategories = (card.getAttribute('data-category') || '').split(' ');
-    if (category === 'all' || cardCategories.includes(category)) {
-      card.style.display = 'flex';
-      visibleCount++;
-    } else {
-      card.style.display = 'none';
-    }
-  });
-
-  // Update count indicator if present
-  const countEl = document.getElementById('project-count');
-  if (countEl) {
-    countEl.textContent = visibleCount;
-  }
-}
-
-/* ==========================================================================
-   PROJECT LIGHTBOX MODAL PREVIEW (PROJECTS 5 - 12 & DYNAMIC CUSTOM PROJECTS)
-   ========================================================================== */
+/* Dữ liệu xem nhanh cho các dự án 5 - 12 (dự án 1 - 4 có trang case study riêng). */
 const PROJECT_DETAILS = {
   5: {
     title: 'Dê Âm Chay — Menu & POSM F&B',
@@ -150,216 +111,148 @@ const PROJECT_DETAILS = {
   }
 };
 
+const ACTIVE_CLASSES = ['btn-accent-gradient', 'shadow-md'];
+const IDLE_CLASSES = ['bg-[#072C24]', 'text-[#DDE8E4]', 'border', 'border-white/15'];
+
+function filterProjects(category, activeBtn) {
+  for (const btn of document.querySelectorAll('.filter-btn')) {
+    btn.classList.remove(...ACTIVE_CLASSES, 'bg-white', 'text-primary-green', 'text-[#04201A]');
+    btn.classList.add(...IDLE_CLASSES);
+    btn.setAttribute('aria-pressed', 'false');
+  }
+  if (activeBtn) {
+    activeBtn.classList.remove('bg-[#072C24]', 'text-[#DDE8E4]', 'border-white/15');
+    activeBtn.classList.add(...ACTIVE_CLASSES);
+    activeBtn.setAttribute('aria-pressed', 'true');
+  }
+
+  let visible = 0;
+  for (const card of document.querySelectorAll('.project-card')) {
+    const show = category === 'all' || (card.dataset.category || '').split(' ').includes(category);
+    card.style.display = show ? 'flex' : 'none';
+    if (show) visible += 1;
+  }
+
+  const countEl = document.getElementById('project-count');
+  if (countEl) countEl.textContent = String(visible);
+}
+
+/* ---------- Hộp xem nhanh dự án ---------- */
+
+let lastFocused = null;
+
 function openProjectModal(id) {
   const data = PROJECT_DETAILS[id];
-  if (!data) return;
-
   const modal = document.getElementById('project-modal');
-  if (!modal) return;
+  if (!data || !modal) return;
 
-  const modalImg = document.getElementById('modal-img');
-  if (modalImg) {
-    modalImg.src = data.image;
-    modalImg.alt = data.title;
-  }
-  
-  const clientEl = document.getElementById('modal-client');
-  if (clientEl) clientEl.textContent = data.client;
-
-  const roleEl = document.getElementById('modal-role');
-  if (roleEl) roleEl.textContent = 'Role: ' + (data.role || 'Graphic Designer');
-
-  const titleEl = document.getElementById('modal-title');
-  if (titleEl) titleEl.textContent = data.title;
-
-  const descEl = document.getElementById('modal-desc');
-  if (descEl) descEl.textContent = data.desc;
-
-  const badgesContainer = document.getElementById('modal-badges');
-  if (badgesContainer && Array.isArray(data.badges)) {
-    badgesContainer.innerHTML = data.badges.map(b => 
-      `<span class="px-3 py-1 rounded-full bg-[#04201A]/90 backdrop-blur font-roboto text-[10px] font-bold uppercase border ${b.class || 'border-white/20 text-white'}">${b.text}</span>`
+  const set = (elId, fn) => {
+    const el = document.getElementById(elId);
+    if (el) fn(el);
+  };
+  set('modal-img', (img) => {
+    img.src = data.image;
+    img.alt = data.title;
+  });
+  set('modal-client', (el) => { el.textContent = data.client; });
+  set('modal-role', (el) => { el.textContent = `Role: ${data.role || 'Graphic Designer'}`; });
+  set('modal-title', (el) => { el.textContent = data.title; });
+  set('modal-desc', (el) => { el.textContent = data.desc; });
+  set('modal-badges', (el) => {
+    el.innerHTML = data.badges.map((b) =>
+      `<span class="px-3 py-1 rounded-full bg-[#04201A]/90 backdrop-blur font-roboto text-[10px] font-bold uppercase border ${b.class}">${escapeHtml(b.text)}</span>`
     ).join('');
-  }
-
-  const tagsContainer = document.getElementById('modal-tags');
-  if (tagsContainer && Array.isArray(data.tags)) {
-    tagsContainer.innerHTML = data.tags.map(t => 
-      `<span class="text-[11px] font-bold bg-[#04201A] text-[#B8D3CB] px-2.5 py-1 rounded border border-[#00DF89]/20">${t}</span>`
+  });
+  set('modal-tags', (el) => {
+    el.innerHTML = data.tags.map((t) =>
+      `<span class="text-[11px] font-bold bg-[#04201A] text-[#B8D3CB] px-2.5 py-1 rounded border border-[#00DF89]/20">${escapeHtml(t)}</span>`
     ).join('');
-  }
+  });
 
+  lastFocused = document.activeElement;
   modal.classList.remove('hidden');
   modal.classList.add('flex');
   setTimeout(() => {
     modal.classList.remove('opacity-0');
-    const modalBox = modal.querySelector('.transform');
-    if (modalBox) {
-      modalBox.classList.remove('scale-95');
-      modalBox.classList.add('scale-100');
-    }
+    modal.querySelector('.transform')?.classList.replace('scale-95', 'scale-100');
+    modal.querySelector('[data-modal-close]')?.focus();
   }, 10);
   document.body.style.overflow = 'hidden';
 }
 
 function closeProjectModal() {
   const modal = document.getElementById('project-modal');
-  if (!modal) return;
+  if (!modal || modal.classList.contains('hidden')) return;
 
   modal.classList.add('opacity-0');
-  const inner = modal.querySelector('.transform');
-  if (inner) {
-    inner.classList.remove('scale-100');
-    inner.classList.add('scale-95');
-  }
+  modal.querySelector('.transform')?.classList.replace('scale-100', 'scale-95');
   setTimeout(() => {
     modal.classList.add('hidden');
     modal.classList.remove('flex');
     document.body.style.overflow = '';
+    lastFocused?.focus?.();
   }, 300);
 }
 
-// Global modal event handlers
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') closeProjectModal();
-});
+/* ---------- Dự án do quản trị viên thêm ---------- */
 
-document.addEventListener('click', (e) => {
-  const modal = document.getElementById('project-modal');
-  if (modal && e.target === modal) {
-    closeProjectModal();
-  }
-});
-
-/* ==========================================================================
-   DYNAMIC PROJECT LOADER FOR SELECTED WORK PAGE
-   ========================================================================== */
-function loadDynamicPortfolioProjects() {
+function renderCustomProjects() {
   const grid = document.getElementById('projects-grid');
   if (!grid) return;
 
-  // Remove previously appended dynamic cards to avoid duplicates on re-render
-  document.querySelectorAll('.dynamic-project-card').forEach(el => el.remove());
+  grid.querySelectorAll('.dynamic-project-card').forEach((el) => el.remove());
+  const projects = readStoredProjects();
+  const total = STATIC_PROJECT_COUNT + projects.length;
 
-  let customProjects = [];
-  try {
-    customProjects = JSON.parse(localStorage.getItem('mp_custom_projects') || '[]');
-  } catch (e) {
-    console.error('Error loading custom projects from localStorage', e);
-  }
-
-  // Update counter always (even if 0 custom projects)
-  const totalCount = 12 + (Array.isArray(customProjects) ? customProjects.length : 0);
   const countEl = document.getElementById('project-count');
-  if (countEl) countEl.textContent = totalCount;
+  if (countEl) countEl.textContent = String(total);
+  const allBtn = document.querySelector('.filter-btn[data-filter="all"]');
+  if (allBtn) allBtn.textContent = `Tất Cả (${total})`;
 
-  const allFilterBtn = document.querySelector('.filter-btn');
-  if (allFilterBtn && allFilterBtn.textContent.includes('Tất Cả')) {
-    allFilterBtn.textContent = `Tất Cả (${totalCount})`;
-  }
+  // Thêm ngược để dự án mới nhất nằm trên cùng.
+  projects.toReversed().forEach((project, idx) => {
+    const p = toCardModel(project, '../');
+    const key = `custom_${p.id ?? idx}`;
 
-  if (!Array.isArray(customProjects) || customProjects.length === 0) return;
-
-  // Prepend each custom project (reverse order so newest is at the very top)
-  [...customProjects].reverse().forEach((p, idx) => {
-    if (!p || !p.name) return;
-    const modalKey = `custom_${p.id || idx}`;
-    
-    // Determine category slug safely
-    const cat = String(p.category || 'Brand Identity');
-    let catSlug = 'brand';
-    let catBadge = p.badge || 'Branding';
-    let subBadge = cat;
-
-    if (cat.includes('Packaging')) {
-      catSlug = 'brand editorial';
-      if (!p.badge) catBadge = 'Packaging';
-      subBadge = 'Eco / Commercial';
-    } else if (cat.includes('Key Visual')) {
-      catSlug = 'brand motion';
-      if (!p.badge) catBadge = 'Key Visual';
-      subBadge = 'Digital Ads';
-    } else if (cat.includes('UI/UX')) {
-      catSlug = 'uiux';
-      if (!p.badge) catBadge = 'UI/UX';
-      subBadge = 'Web & Mobile';
-    } else if (cat.includes('Menu') || cat.includes('POSM')) {
-      catSlug = 'brand editorial';
-      if (!p.badge) catBadge = 'Menu & POSM';
-      subBadge = 'F&B Design';
-    } else if (cat.includes('Đồ Họa') || cat.includes('Poster')) {
-      catSlug = 'motion';
-      if (!p.badge) catBadge = 'Motion Poster';
-      subBadge = 'Typography';
-    }
-
-    // Split tags if string
-    let tagList = [];
-    if (typeof p.tags === 'string' && p.tags.trim()) {
-      tagList = p.tags.split(',').map(t => t.trim()).filter(Boolean);
-    } else if (Array.isArray(p.tags)) {
-      tagList = p.tags;
-    }
-    if (tagList.length === 0) {
-      tagList = [cat, p.status || 'Hoàn thành', 'Portfolio 2026'];
-    }
-
-    // Determine correct image path
-    let rawImg = p.image || 'assets/images/ulibee-product-campaign-kv.jpg';
-    let imgPath = rawImg;
-    if (!imgPath.startsWith('http') && !imgPath.startsWith('data:') && !imgPath.startsWith('../')) {
-      imgPath = '../' + imgPath.replace(/^\.\//, '');
-    }
-
-    // Register into modal registry
-    PROJECT_DETAILS[modalKey] = {
+    PROJECT_DETAILS[key] = {
       title: p.name,
-      client: `${p.client || 'Khách hàng'} • ${p.year || '2026'}`,
-      role: p.role || 'Graphic Designer',
-      image: imgPath,
+      client: `${p.client} • ${p.year}`,
+      role: p.role,
+      image: p.image,
       badges: [
-        { text: catBadge, class: 'text-white border-white/15' },
-        { text: subBadge, class: 'text-[#00DF89] border-[#00DF89]/30' }
+        { text: p.badge, class: 'text-white border-white/15' },
+        { text: p.subBadge, class: 'text-[#00DF89] border-[#00DF89]/30' },
       ],
-      tags: tagList,
-      desc: p.description || 'Dự án thiết kế sáng tạo hoàn thiện bởi Cao Ngọc Minh.'
+      tags: p.tags,
+      desc: p.description,
     };
 
-    // Create Card element
     const card = document.createElement('div');
     card.className = 'project-card dynamic-project-card group flex flex-col bg-[#072C24] rounded-2xl overflow-hidden shadow-xl border border-[#00DF89]/40 hover:border-[#00DF89] hover:shadow-2xl hover:shadow-[#00DF89]/20 transition-all duration-300 cursor-pointer text-left';
-    card.setAttribute('data-category', catSlug);
-    card.setAttribute('tabindex', '0');
+    card.dataset.category = p.slug;
+    card.dataset.projectModal = key;
+    card.tabIndex = 0;
     card.setAttribute('role', 'button');
-    card.setAttribute('aria-label', `Xem preview dự án ${escapeHtml(p.name)}`);
-    card.onclick = () => openProjectModal(modalKey);
-    card.onkeydown = (e) => {
-      if (e.key === 'Enter' || e.key === ' ') openProjectModal(modalKey);
-    };
-
-    const tagsHtml = tagList.slice(0, 3).map(t => 
-      `<span class="text-[10px] font-bold bg-[#04201A] text-[#B8D3CB] px-2 py-0.5 rounded border border-[#00DF89]/20">${escapeHtml(t)}</span>`
-    ).join('');
-
+    card.setAttribute('aria-label', `Xem preview dự án ${p.name}`);
     card.innerHTML = `
       <div class="relative w-full h-72 sm:h-80 overflow-hidden bg-[#04201A]">
-        <img src="${imgPath}" alt="${escapeHtml(p.name)}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" decoding="async" draggable="false" width="400" height="320">
+        <img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" decoding="async" draggable="false" width="400" height="320">
         <div class="badge-overlay absolute top-4 left-4 flex gap-2 pointer-events-none">
-          <span class="px-3 py-1 rounded-full bg-[#04201A]/90 backdrop-blur font-roboto text-[10px] font-bold text-white uppercase border border-white/15">${catBadge}</span>
-          <span class="px-3 py-1 rounded-full bg-[#00DF89]/20 backdrop-blur font-roboto text-[10px] font-bold text-[#00DF89] uppercase border border-[#00DF89]/40">${subBadge}</span>
+          <span class="px-3 py-1 rounded-full bg-[#04201A]/90 backdrop-blur font-roboto text-[10px] font-bold text-white uppercase border border-white/15">${escapeHtml(p.badge)}</span>
+          <span class="px-3 py-1 rounded-full bg-[#00DF89]/20 backdrop-blur font-roboto text-[10px] font-bold text-[#00DF89] uppercase border border-[#00DF89]/40">${escapeHtml(p.subBadge)}</span>
         </div>
       </div>
       <div class="p-6 flex flex-col flex-grow justify-between">
         <div>
           <div class="flex items-center justify-between text-xs text-[#B8D3CB] mb-1.5 font-medium">
-            <span>${escapeHtml(p.client || 'Khách hàng')} • ${escapeHtml(p.year || '2026')}</span>
-            <span class="text-[#00DF89] font-bold">Role: ${escapeHtml(p.role || 'Graphic Designer')}</span>
+            <span>${escapeHtml(p.client)} • ${escapeHtml(p.year)}</span>
+            <span class="text-[#00DF89] font-bold">Role: ${escapeHtml(p.role)}</span>
           </div>
           <h3 class="font-roboto text-xl font-bold text-white group-hover:text-[#00DF89] transition-colors mb-2">${escapeHtml(p.name)}</h3>
           <div class="flex flex-wrap gap-1.5 mb-3">
-            ${tagsHtml}
+            ${p.tags.slice(0, 3).map((t) => `<span class="text-[10px] font-bold bg-[#04201A] text-[#B8D3CB] px-2 py-0.5 rounded border border-[#00DF89]/20">${escapeHtml(t)}</span>`).join('')}
           </div>
-          <p class="text-xs sm:text-sm text-[#DDE8E4] line-clamp-2 leading-relaxed">${escapeHtml(p.description || 'Dự án thiết kế sáng tạo hoàn thiện bởi Cao Ngọc Minh.')}</p>
+          <p class="text-xs sm:text-sm text-[#DDE8E4] line-clamp-2 leading-relaxed">${escapeHtml(p.description)}</p>
         </div>
         <div class="mt-6 pt-4 flex items-center justify-between text-white font-roboto text-xs font-bold uppercase tracking-wider border-t border-white/15 group-hover:text-[#00DF89] transition-colors">
           <span>Xem Preview Chi Tiết</span>
@@ -367,74 +260,40 @@ function loadDynamicPortfolioProjects() {
         </div>
       </div>
     `;
-
-    grid.insertBefore(card, grid.firstChild);
+    grid.prepend(card);
   });
 }
 
-// Background sync from MySQL PHP API or Node API with multiple fallbacks
-async function syncProjectsFromApi() {
-  const endpoints = [
-    '../api/projects.php',
-    '/MP/api/projects.php',
-    '../api/projects',
-    '/api/projects.php',
-    '/api/projects'
-  ];
+/* ---------- Gắn sự kiện (một lần, theo kiểu ủy quyền) ---------- */
 
-  for (const url of endpoints) {
-    try {
-      const res = await fetch(url);
-      if (!res.ok) continue;
-      const data = await res.json();
-      if (data && data.success && Array.isArray(data.data) && data.data.length > 0) {
-        let local = [];
-        try {
-          local = JSON.parse(localStorage.getItem('mp_custom_projects') || '[]');
-        } catch (_) {
-          local = [];
-        }
-        const localNames = new Set(local.map(p => String(p.name).toLowerCase().trim()));
-        let added = false;
-        data.data.forEach(dbItem => {
-          if (!localNames.has(String(dbItem.name).toLowerCase().trim())) {
-            local.unshift(dbItem);
-            localNames.add(String(dbItem.name).toLowerCase().trim());
-            added = true;
-          }
-        });
-        if (added || local.length > 0) {
-          localStorage.setItem('mp_custom_projects', JSON.stringify(local));
-          loadDynamicPortfolioProjects();
-        }
-        break; // Successfully synced from first working endpoint
-      }
-    } catch (_) {
-      // try next endpoint
+onReady(() => {
+  document.addEventListener('click', (event) => {
+    const filterBtn = event.target.closest('[data-filter]');
+    if (filterBtn) {
+      filterProjects(filterBtn.dataset.filter, filterBtn);
+      return;
     }
-  }
-}
+    if (event.target.closest('[data-modal-close]') || event.target.id === 'project-modal') {
+      closeProjectModal();
+      return;
+    }
+    const card = event.target.closest('[data-project-modal]');
+    if (card) openProjectModal(card.dataset.projectModal);
+  });
 
-// Auto-run on DOM load and immediately
-loadDynamicPortfolioProjects();
-syncProjectsFromApi();
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      closeProjectModal();
+      return;
+    }
+    const card = event.target.closest?.('[data-project-modal]');
+    if (card && (event.key === 'Enter' || event.key === ' ')) {
+      event.preventDefault();
+      openProjectModal(card.dataset.projectModal);
+    }
+  });
 
-document.addEventListener('DOMContentLoaded', () => {
-  loadDynamicPortfolioProjects();
-  syncProjectsFromApi();
+  renderCustomProjects();
+  syncProjectsFromApi().then((changed) => changed && renderCustomProjects());
+  onStoredProjectsChange(renderCustomProjects);
 });
-
-window.addEventListener('load', () => {
-  loadDynamicPortfolioProjects();
-  syncProjectsFromApi();
-});
-
-// Sync cross-tab when added from Admin tab
-window.addEventListener('storage', (e) => {
-  if (e.key === 'mp_custom_projects') {
-    loadDynamicPortfolioProjects();
-  }
-});
-
-
-

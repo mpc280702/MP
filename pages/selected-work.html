@@ -119,19 +119,19 @@
       <!-- Category Filter Bar -->
       <section class="w-full max-w-7xl mx-auto px-4 sm:px-8 pb-8" aria-label="Bộ lọc dự án">
         <div class="flex items-center gap-2.5 overflow-x-auto pb-3 pt-1 scrollbar-none -mx-4 px-4 sm:mx-0 sm:px-0">
-          <button class="filter-btn shrink-0 px-5 py-2.5 rounded-full font-roboto text-xs font-bold uppercase tracking-wider btn-accent-gradient transition-all whitespace-nowrap shadow-md" onclick="filterProjects('all', event)">
+          <button class="filter-btn shrink-0 px-5 py-2.5 rounded-full font-roboto text-xs font-bold uppercase tracking-wider btn-accent-gradient transition-all whitespace-nowrap shadow-md" type="button" data-filter="all">
             Tất Cả (12)
           </button>
-          <button class="filter-btn shrink-0 px-5 py-2.5 rounded-full font-roboto text-xs font-bold uppercase tracking-wider bg-[#072C24] text-[#DDE8E4] hover:text-white hover:bg-[#0A362D] border border-white/15 transition-all whitespace-nowrap" onclick="filterProjects('brand', event)">
+          <button class="filter-btn shrink-0 px-5 py-2.5 rounded-full font-roboto text-xs font-bold uppercase tracking-wider bg-[#072C24] text-[#DDE8E4] hover:text-white hover:bg-[#0A362D] border border-white/15 transition-all whitespace-nowrap" type="button" data-filter="brand">
             Nhận Diện Thương Hiệu (6)
           </button>
-          <button class="filter-btn shrink-0 px-5 py-2.5 rounded-full font-roboto text-xs font-bold uppercase tracking-wider bg-[#072C24] text-[#DDE8E4] hover:text-white hover:bg-[#0A362D] border border-white/15 transition-all whitespace-nowrap" onclick="filterProjects('uiux', event)">
+          <button class="filter-btn shrink-0 px-5 py-2.5 rounded-full font-roboto text-xs font-bold uppercase tracking-wider bg-[#072C24] text-[#DDE8E4] hover:text-white hover:bg-[#0A362D] border border-white/15 transition-all whitespace-nowrap" type="button" data-filter="uiux">
             UI/UX &amp; Web (3)
           </button>
-          <button class="filter-btn shrink-0 px-5 py-2.5 rounded-full font-roboto text-xs font-bold uppercase tracking-wider bg-[#072C24] text-[#DDE8E4] hover:text-white hover:bg-[#0A362D] border border-white/15 transition-all whitespace-nowrap" onclick="filterProjects('motion', event)">
+          <button class="filter-btn shrink-0 px-5 py-2.5 rounded-full font-roboto text-xs font-bold uppercase tracking-wider bg-[#072C24] text-[#DDE8E4] hover:text-white hover:bg-[#0A362D] border border-white/15 transition-all whitespace-nowrap" type="button" data-filter="motion">
             Đồ Họa &amp; Poster (3)
           </button>
-          <button class="filter-btn shrink-0 px-5 py-2.5 rounded-full font-roboto text-xs font-bold uppercase tracking-wider bg-[#072C24] text-[#DDE8E4] hover:text-white hover:bg-[#0A362D] border border-white/15 transition-all whitespace-nowrap" onclick="filterProjects('editorial', event)">
+          <button class="filter-btn shrink-0 px-5 py-2.5 rounded-full font-roboto text-xs font-bold uppercase tracking-wider bg-[#072C24] text-[#DDE8E4] hover:text-white hover:bg-[#0A362D] border border-white/15 transition-all whitespace-nowrap" type="button" data-filter="editorial">
             Menu &amp; POSM (4)
           </button>
         </div>
@@ -142,7 +142,7 @@
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-8" id="projects-grid">
 
           <!-- Dự Án 1: Ulibee Product Campaign (Featured Case Study) -->
-          <a href="case-study-vortex.html" data-href="case-study-vortex.html" onclick="window.location.href='case-study-vortex.html'" class="project-card group flex flex-col bg-[#072C24] rounded-2xl overflow-hidden shadow-xl border border-white/15 hover:border-[#00DF89]/60 hover:shadow-2xl hover:shadow-[#00DF89]/10 transition-all duration-300 cursor-pointer text-left" data-category="brand motion">
+          <a href="case-study-vortex.html" class="project-card group flex flex-col bg-[#072C24] rounded-2xl overflow-hidden shadow-xl border border-white/15 hover:border-[#00DF89]/60 hover:shadow-2xl hover:shadow-[#00DF89]/10 transition-all duration-300 cursor-pointer text-left" data-category="brand motion">
             <div class="relative w-full h-72 sm:h-80 overflow-hidden bg-[#04201A]">
               <img src="../assets/images/ulibee-product-campaign-kv.jpg" alt="Key Visual quảng bá sản phẩm Ulibee" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" decoding="async" draggable="false" width="400" height="320">
               <div class="badge-overlay absolute top-4 left-4 flex gap-2 pointer-events-none">
@@ -172,7 +172,7 @@
           </a>
 
           <!-- Dự Án 2: Nét Quê - Brand Identity (Featured Case Study) -->
-          <a href="case-study-net-que.html" data-href="case-study-net-que.html" onclick="window.location.href='case-study-net-que.html'" class="project-card group flex flex-col bg-[#072C24] rounded-2xl overflow-hidden shadow-xl border border-white/15 hover:border-[#00DF89]/60 hover:shadow-2xl hover:shadow-[#00DF89]/10 transition-all duration-300 cursor-pointer text-left" data-category="brand editorial">
+          <a href="case-study-net-que.html" class="project-card group flex flex-col bg-[#072C24] rounded-2xl overflow-hidden shadow-xl border border-white/15 hover:border-[#00DF89]/60 hover:shadow-2xl hover:shadow-[#00DF89]/10 transition-all duration-300 cursor-pointer text-left" data-category="brand editorial">
             <div class="relative w-full h-72 sm:h-80 overflow-hidden bg-[#04201A]">
               <img src="../assets/images/net-que-isometric-mockup.jpg" alt="Nhận diện thương hiệu ẩm thực Nét Quê" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" decoding="async" draggable="false" width="400" height="320">
               <div class="badge-overlay absolute top-4 left-4 flex gap-2 pointer-events-none">
@@ -202,7 +202,7 @@
           </a>
 
           <!-- Dự Án 3: Lamee - Brand Identity (Featured Case Study) -->
-          <a href="case-study-lamee.html" data-href="case-study-lamee.html" onclick="window.location.href='case-study-lamee.html'" class="project-card group flex flex-col bg-[#072C24] rounded-2xl overflow-hidden shadow-xl border border-white/15 hover:border-[#00DF89]/60 hover:shadow-2xl hover:shadow-[#00DF89]/10 transition-all duration-300 cursor-pointer text-left" data-category="brand editorial">
+          <a href="case-study-lamee.html" class="project-card group flex flex-col bg-[#072C24] rounded-2xl overflow-hidden shadow-xl border border-white/15 hover:border-[#00DF89]/60 hover:shadow-2xl hover:shadow-[#00DF89]/10 transition-all duration-300 cursor-pointer text-left" data-category="brand editorial">
             <div class="relative w-full h-72 sm:h-80 overflow-hidden bg-[#04201A]">
               <img src="../assets/images/lamee-isometric-mockup.jpg" alt="Nhận diện thương hiệu phong cách sống Lamee" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" decoding="async" draggable="false" width="400" height="320">
               <div class="badge-overlay absolute top-4 left-4 flex gap-2 pointer-events-none">
@@ -232,7 +232,7 @@
           </a>
 
           <!-- Dự Án 4: Website Portfolio — Cao Ngọc Minh (Featured Case Study) -->
-          <a href="case-study-portfolio.html" data-href="case-study-portfolio.html" onclick="window.location.href='case-study-portfolio.html'" class="project-card group flex flex-col bg-[#072C24] rounded-2xl overflow-hidden shadow-xl border border-white/15 hover:border-[#00DF89]/60 hover:shadow-2xl hover:shadow-[#00DF89]/10 transition-all duration-300 cursor-pointer text-left" data-category="uiux">
+          <a href="case-study-portfolio.html" class="project-card group flex flex-col bg-[#072C24] rounded-2xl overflow-hidden shadow-xl border border-white/15 hover:border-[#00DF89]/60 hover:shadow-2xl hover:shadow-[#00DF89]/10 transition-all duration-300 cursor-pointer text-left" data-category="uiux">
             <div class="relative w-full h-72 sm:h-80 overflow-hidden bg-[#04201A]">
               <img src="../assets/images/portfolio-3d-screens.jpg" alt="Thiết kế và xây dựng Website Portfolio Cao Ngọc Minh" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" decoding="async" draggable="false" width="400" height="320">
               <div class="badge-overlay absolute top-4 left-4 flex gap-2 pointer-events-none">
@@ -262,7 +262,7 @@
           </a>
 
           <!-- Dự Án 5: Dê Âm Chay - Menu & POSM F&B -->
-          <div onclick="openProjectModal(5)" onkeydown="if(event.key==='Enter'||event.key===' ')openProjectModal(5)" tabindex="0" role="button" aria-label="Xem preview dự án Dê Âm Chay" class="project-card group flex flex-col bg-[#072C24] rounded-2xl overflow-hidden shadow-xl border border-white/15 hover:border-[#00DF89]/60 hover:shadow-2xl hover:shadow-[#00DF89]/10 transition-all duration-300 cursor-pointer text-left" data-category="brand editorial">
+          <div data-project-modal="5" tabindex="0" role="button" aria-label="Xem preview dự án Dê Âm Chay" class="project-card group flex flex-col bg-[#072C24] rounded-2xl overflow-hidden shadow-xl border border-white/15 hover:border-[#00DF89]/60 hover:shadow-2xl hover:shadow-[#00DF89]/10 transition-all duration-300 cursor-pointer text-left" data-category="brand editorial">
             <div class="relative w-full h-72 sm:h-80 overflow-hidden bg-[#04201A]">
               <img src="../assets/images/portfolio-workspace-mockup.jpg" alt="Bộ Menu và POSM nhà hàng Dê Âm Chay" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" decoding="async" draggable="false" width="400" height="320">
               <div class="badge-overlay absolute top-4 left-4 flex gap-2 pointer-events-none">
@@ -292,7 +292,7 @@
           </div>
 
           <!-- Dự Án 6: Vincent Holdings Corporate Identity -->
-          <div onclick="openProjectModal(6)" onkeydown="if(event.key==='Enter'||event.key===' ')openProjectModal(6)" tabindex="0" role="button" aria-label="Xem preview dự án Vincent Holdings" class="project-card group flex flex-col bg-[#072C24] rounded-2xl overflow-hidden shadow-xl border border-white/15 hover:border-[#00DF89]/60 hover:shadow-2xl hover:shadow-[#00DF89]/10 transition-all duration-300 cursor-pointer text-left" data-category="brand editorial">
+          <div data-project-modal="6" tabindex="0" role="button" aria-label="Xem preview dự án Vincent Holdings" class="project-card group flex flex-col bg-[#072C24] rounded-2xl overflow-hidden shadow-xl border border-white/15 hover:border-[#00DF89]/60 hover:shadow-2xl hover:shadow-[#00DF89]/10 transition-all duration-300 cursor-pointer text-left" data-category="brand editorial">
             <div class="relative w-full h-72 sm:h-80 overflow-hidden bg-[#04201A]">
               <img src="../assets/images/vincent-holdings.jpg" alt="Bộ nhận diện thương hiệu doanh nghiệp Vincent Holdings" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" decoding="async" draggable="false" width="400" height="320">
               <div class="badge-overlay absolute top-4 left-4 flex gap-2 pointer-events-none">
@@ -322,7 +322,7 @@
           </div>
 
           <!-- Dự Án 7: Vortex Kinetic Type -->
-          <div onclick="openProjectModal(7)" onkeydown="if(event.key==='Enter'||event.key===' ')openProjectModal(7)" tabindex="0" role="button" aria-label="Xem preview dự án Vortex Kinetic Typography" class="project-card group flex flex-col bg-[#072C24] rounded-2xl overflow-hidden shadow-xl border border-white/15 hover:border-[#00DF89]/60 hover:shadow-2xl hover:shadow-[#00DF89]/10 transition-all duration-300 cursor-pointer text-left" data-category="motion editorial">
+          <div data-project-modal="7" tabindex="0" role="button" aria-label="Xem preview dự án Vortex Kinetic Typography" class="project-card group flex flex-col bg-[#072C24] rounded-2xl overflow-hidden shadow-xl border border-white/15 hover:border-[#00DF89]/60 hover:shadow-2xl hover:shadow-[#00DF89]/10 transition-all duration-300 cursor-pointer text-left" data-category="motion editorial">
             <div class="relative w-full h-72 sm:h-80 overflow-hidden bg-[#04201A]">
               <img src="../assets/images/vortex-kinetic.jpg" alt="Kiểu chữ động thể nghiệm Vortex Kinetic Type" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" decoding="async" draggable="false" width="400" height="320">
               <div class="badge-overlay absolute top-4 left-4 flex gap-2 pointer-events-none">
@@ -352,7 +352,7 @@
           </div>
 
           <!-- Dự Án 8: EcoPack Sustainable Packaging -->
-          <div onclick="openProjectModal(8)" onkeydown="if(event.key==='Enter'||event.key===' ')openProjectModal(8)" tabindex="0" role="button" aria-label="Xem preview dự án EcoPack" class="project-card group flex flex-col bg-[#072C24] rounded-2xl overflow-hidden shadow-xl border border-white/15 hover:border-[#00DF89]/60 hover:shadow-2xl hover:shadow-[#00DF89]/10 transition-all duration-300 cursor-pointer text-left" data-category="brand editorial">
+          <div data-project-modal="8" tabindex="0" role="button" aria-label="Xem preview dự án EcoPack" class="project-card group flex flex-col bg-[#072C24] rounded-2xl overflow-hidden shadow-xl border border-white/15 hover:border-[#00DF89]/60 hover:shadow-2xl hover:shadow-[#00DF89]/10 transition-all duration-300 cursor-pointer text-left" data-category="brand editorial">
             <div class="relative w-full h-72 sm:h-80 overflow-hidden bg-[#04201A]">
               <img src="../assets/images/lamee-isometric-mockup.jpg" alt="Thiết kế bao bì tái chế EcoPack" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" decoding="async" draggable="false" width="400" height="320">
               <div class="badge-overlay absolute top-4 left-4 flex gap-2 pointer-events-none">
@@ -382,7 +382,7 @@
           </div>
 
           <!-- Dự Án 9: Glow Cosmetics E-Commerce KV -->
-          <div onclick="openProjectModal(9)" onkeydown="if(event.key==='Enter'||event.key===' ')openProjectModal(9)" tabindex="0" role="button" aria-label="Xem preview dự án Glow Cosmetics" class="project-card group flex flex-col bg-[#072C24] rounded-2xl overflow-hidden shadow-xl border border-white/15 hover:border-[#00DF89]/60 hover:shadow-2xl hover:shadow-[#00DF89]/10 transition-all duration-300 cursor-pointer text-left" data-category="brand uiux">
+          <div data-project-modal="9" tabindex="0" role="button" aria-label="Xem preview dự án Glow Cosmetics" class="project-card group flex flex-col bg-[#072C24] rounded-2xl overflow-hidden shadow-xl border border-white/15 hover:border-[#00DF89]/60 hover:shadow-2xl hover:shadow-[#00DF89]/10 transition-all duration-300 cursor-pointer text-left" data-category="brand uiux">
             <div class="relative w-full h-72 sm:h-80 overflow-hidden bg-[#04201A]">
               <img src="../assets/images/ulibee-product-campaign-kv.jpg" alt="Key Visual thương mại điện tử Glow Cosmetics" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" decoding="async" draggable="false" width="400" height="320">
               <div class="badge-overlay absolute top-4 left-4 flex gap-2 pointer-events-none">
@@ -412,7 +412,7 @@
           </div>
 
           <!-- Dự Án 10: Neon Event Poster Series -->
-          <div onclick="openProjectModal(10)" onkeydown="if(event.key==='Enter'||event.key===' ')openProjectModal(10)" tabindex="0" role="button" aria-label="Xem preview dự án Neon Nights" class="project-card group flex flex-col bg-[#072C24] rounded-2xl overflow-hidden shadow-xl border border-white/15 hover:border-[#00DF89]/60 hover:shadow-2xl hover:shadow-[#00DF89]/10 transition-all duration-300 cursor-pointer text-left" data-category="motion editorial">
+          <div data-project-modal="10" tabindex="0" role="button" aria-label="Xem preview dự án Neon Nights" class="project-card group flex flex-col bg-[#072C24] rounded-2xl overflow-hidden shadow-xl border border-white/15 hover:border-[#00DF89]/60 hover:shadow-2xl hover:shadow-[#00DF89]/10 transition-all duration-300 cursor-pointer text-left" data-category="motion editorial">
             <div class="relative w-full h-72 sm:h-80 overflow-hidden bg-[#04201A]">
               <img src="../assets/images/net-que-isometric-mockup.jpg" alt="Chuỗi poster sự kiện âm nhạc Neon Music Series" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" decoding="async" draggable="false" width="400" height="320">
               <div class="badge-overlay absolute top-4 left-4 flex gap-2 pointer-events-none">
@@ -442,7 +442,7 @@
           </div>
 
           <!-- Dự Án 11: Urban Coffee Takeaway Identity -->
-          <div onclick="openProjectModal(11)" onkeydown="if(event.key==='Enter'||event.key===' ')openProjectModal(11)" tabindex="0" role="button" aria-label="Xem preview dự án Urban Coffee" class="project-card group flex flex-col bg-[#072C24] rounded-2xl overflow-hidden shadow-xl border border-white/15 hover:border-[#00DF89]/60 hover:shadow-2xl hover:shadow-[#00DF89]/10 transition-all duration-300 cursor-pointer text-left" data-category="brand editorial">
+          <div data-project-modal="11" tabindex="0" role="button" aria-label="Xem preview dự án Urban Coffee" class="project-card group flex flex-col bg-[#072C24] rounded-2xl overflow-hidden shadow-xl border border-white/15 hover:border-[#00DF89]/60 hover:shadow-2xl hover:shadow-[#00DF89]/10 transition-all duration-300 cursor-pointer text-left" data-category="brand editorial">
             <div class="relative w-full h-72 sm:h-80 overflow-hidden bg-[#04201A]">
               <img src="../assets/images/lamee-isometric-mockup.jpg" alt="Bộ nhận diện cà phê mang đi Urban Coffee" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" decoding="async" draggable="false" width="400" height="320">
               <div class="badge-overlay absolute top-4 left-4 flex gap-2 pointer-events-none">
@@ -472,7 +472,7 @@
           </div>
 
           <!-- Dự Án 12: Aura App UI/UX Experience -->
-          <div onclick="openProjectModal(12)" onkeydown="if(event.key==='Enter'||event.key===' ')openProjectModal(12)" tabindex="0" role="button" aria-label="Xem preview dự án Aura App" class="project-card group flex flex-col bg-[#072C24] rounded-2xl overflow-hidden shadow-xl border border-white/15 hover:border-[#00DF89]/60 hover:shadow-2xl hover:shadow-[#00DF89]/10 transition-all duration-300 cursor-pointer text-left" data-category="uiux">
+          <div data-project-modal="12" tabindex="0" role="button" aria-label="Xem preview dự án Aura App" class="project-card group flex flex-col bg-[#072C24] rounded-2xl overflow-hidden shadow-xl border border-white/15 hover:border-[#00DF89]/60 hover:shadow-2xl hover:shadow-[#00DF89]/10 transition-all duration-300 cursor-pointer text-left" data-category="uiux">
             <div class="relative w-full h-72 sm:h-80 overflow-hidden bg-[#04201A]">
               <img src="../assets/images/portfolio-3d-screens.jpg" alt="Giao diện trải nghiệm ứng dụng Aura App" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" decoding="async" draggable="false" width="400" height="320">
               <div class="badge-overlay absolute top-4 left-4 flex gap-2 pointer-events-none">
@@ -556,7 +556,7 @@
   <div id="project-modal" class="fixed inset-0 z-[100] hidden items-center justify-center p-4 sm:p-6 bg-[#031B16]/85 backdrop-blur-md transition-opacity duration-300 opacity-0" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="relative w-full max-w-3xl bg-[#072C24] border border-[#00DF89]/40 rounded-3xl overflow-hidden shadow-2xl transform transition-transform duration-300 scale-95 flex flex-col max-h-[90vh]">
       <!-- Close button -->
-      <button onclick="closeProjectModal()" class="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-[#04201A]/80 hover:bg-[#00DF89] text-white hover:text-[#04201A] flex items-center justify-center transition-all border border-white/20 hover:border-[#00DF89] shadow-lg" aria-label="Đóng popup">
+      <button type="button" data-modal-close class="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-[#04201A]/80 hover:bg-[#00DF89] text-white hover:text-[#04201A] flex items-center justify-center transition-all border border-white/20 hover:border-[#00DF89] shadow-lg" aria-label="Đóng popup">
         <span class="material-symbols-outlined text-xl leading-none">close</span>
       </button>
 
@@ -581,7 +581,7 @@
         <div class="pt-5 border-t border-white/15 flex flex-col sm:flex-row items-center justify-between gap-3">
           <span class="text-xs text-[#B8D3CB]">Bạn muốn xem đầy đủ hồ sơ thiết kế hoặc nhận tư vấn?</span>
           <div class="flex items-center gap-3 w-full sm:w-auto">
-            <button onclick="closeProjectModal()" class="btn-outline-pill px-5 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider flex-1 sm:flex-initial text-center">
+            <button type="button" data-modal-close class="btn-outline-pill px-5 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider flex-1 sm:flex-initial text-center">
               Đóng
             </button>
             <a href="contact.html" class="btn-accent-gradient inline-flex items-center justify-center px-6 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider shadow-lg flex-1 sm:flex-initial text-center">
@@ -594,7 +594,7 @@
     </div>
   </div>
 
-  <script src="../js/main.js?v=3.0"></script>
-  <script src="../js/filter.js?v=3.0"></script>
+  <script type="module" src="../js/main.js?v=4.0"></script>
+  <script type="module" src="../js/filter.js?v=4.0"></script>
 </body>
 </html>
